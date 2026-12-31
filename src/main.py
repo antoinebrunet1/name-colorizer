@@ -6,6 +6,7 @@ import os
 from discord.ext import commands
 from collections import Counter
 import webserver
+import re
 
 load_dotenv()
 
@@ -46,6 +47,20 @@ if env == "dev":
 else:
     GUILD_ID = None
 
+@client.tree.command(
+    name="colorize-my-name",
+    description="Get your name colorized by giving a hex color",
+    guild=GUILD_ID,
+)
+async def colorize_my_name(interaction: discord.Interaction, hex_color: str):
+    if not is_hex_color_valid(hex_color):
+        await interaction.response.send_message("Error: Use this format: #000000 or 000000")
+        return
+
+    await interaction.response.send_message("Success")
+
+def is_hex_color_valid(hex_color: str):
+    return re.match("#?[0-9A-Fa-f]{6}", hex_color)
 
 @client.tree.command(
     name="react",
