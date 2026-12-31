@@ -66,7 +66,7 @@ async def colorize_my_name(interaction: discord.Interaction, hex_color: str):
     if member_has_a_role(member):
         interaction.response.send_message("Member has a role")
     else:
-        await create_role(interaction, member, hex_color)
+        await create_and_assign_role(interaction, member, hex_color)
 
 
 def is_hex_color_valid(hex_color: str):
@@ -80,14 +80,16 @@ def member_has_a_role(member: Member):
 
     return number_of_roles_without_at_everyone == 1
 
-async def create_role(interaction: discord.Interaction, member: Member, hex_color: str):
+async def create_and_assign_role(interaction: discord.Interaction, member: Member, hex_color: str):
     guild = typing.cast(Guild, interaction.guild)
     role_name = member.display_name
 
     if role_already_exists(guild, role_name):
         await interaction.response.send_message("Error: The role {} already exists".format(role_name))
 
-    await guild.create_role(name=role_name, color=discord.Color.from_str(hex_color))
+    role = await guild.create_role(name=role_name, color=discord.Color.from_str(hex_color))
+
+    await member.add_roles(role)
 
 def role_already_exists(guild: Guild, name: str):
     return discord.utils.get(guild.roles, name=name) is not None
