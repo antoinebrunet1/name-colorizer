@@ -1,7 +1,7 @@
 """The main module of the bot."""
 
 import discord
-from discord import Member
+from discord import Member, User, Guild
 from dotenv import load_dotenv
 import os
 from discord.ext import commands
@@ -57,20 +57,40 @@ else:
     guild=GUILD_ID,
 )
 async def colorize_my_name(interaction: discord.Interaction, hex_color: str):
-    # if not is_hex_color_valid(hex_color):
-    #     await interaction.response.send_message("Error: Use this format: #000000 or 000000")
-    #     return
+    if not is_hex_color_valid(hex_color):
+        await interaction.response.send_message("Error: Use this format: #000000 (capitalization not important)")
+        return
 
-    await interaction.response.send_message(user_has_a_role(interaction))
+    member = get_member(interaction.user)
+
+    if member_has_a_role(member):
+        interaction.response.send_message("Member has a role")
+    else:
+        await create_role(interaction, member, hex_color)
+
 
 def is_hex_color_valid(hex_color: str):
-    return re.match("#?[0-9A-Fa-f]{6}", hex_color)
+    return re.match("#[0-9A-Fa-f]{6}", hex_color)
 
-def user_has_a_role(interaction: discord.Interaction):
-    member = typing.cast(Member, interaction.user)
+def get_member(user: typing.Union[User, Member]):
+    return typing.cast(Member, user)
+
+def member_has_a_role(member: Member):
     number_of_roles_without_at_everyone = len(member.roles) - 1
 
     return number_of_roles_without_at_everyone == 1
+
+async def create_role(interaction: discord.Interaction, member: Member, hex_color: str):
+    guild = typing.cast(Guild, interaction.guild)
+    role_name = member.display_name
+
+    if role_already_exists(guild, role_name):
+        await interaction.response.send_message("Error: The role {} already exists".format(role_name))
+
+    await guild.create_role(name=role_name, color=discord.Color.from_str(hex_color))
+
+def role_already_exists(guild: Guild, name: str):
+    return discord.utils.get(guild.roles, name=name) is not None
 
 @client.tree.command(
     name="react",
