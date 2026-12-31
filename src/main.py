@@ -72,7 +72,6 @@ async def colorize_my_name(interaction: discord.Interaction, hex_color: str):
 
     await interaction.response.send_message("Name colorization successful")
 
-
 def is_hex_color_valid(hex_color: str):
     return re.match("#[0-9A-Fa-f]{6}", hex_color)
 
