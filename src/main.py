@@ -1,7 +1,7 @@
 """The main module of the bot."""
 
 import discord
-from discord import Member, User, Guild
+from discord import Member, User, Guild, Role, Colour
 from dotenv import load_dotenv
 import os
 from discord.ext import commands
@@ -62,11 +62,13 @@ async def colorize_my_name(interaction: discord.Interaction, hex_color: str):
         return
 
     member = get_member(interaction.user)
+    guild = get_guild(interaction)
+    color = get_color(hex_color)
 
     if member_has_a_role(member):
-        interaction.response.send_message("Member has a role")
+        await change_role_color(member, guild, color)
     else:
-        await create_and_assign_role(interaction, member, hex_color)
+        await create_and_assign_role(interaction, guild, member, color)
 
 
 def is_hex_color_valid(hex_color: str):
@@ -75,19 +77,32 @@ def is_hex_color_valid(hex_color: str):
 def get_member(user: typing.Union[User, Member]):
     return typing.cast(Member, user)
 
+def get_guild(interaction: discord.Interaction):
+    return typing.cast(Guild, interaction.guild)
+
+def get_color(hex_color: str):
+    return discord.Color.from_str(hex_color)
+
 def member_has_a_role(member: Member):
     number_of_roles_without_at_everyone = len(member.roles) - 1
 
     return number_of_roles_without_at_everyone == 1
 
-async def create_and_assign_role(interaction: discord.Interaction, member: Member, hex_color: str):
-    guild = typing.cast(Guild, interaction.guild)
+async def change_role_color(member: Member, guild: Guild, color: Colour):
+    role = get_role(guild, member.display_name)
+
+    await role.edit(color=color)
+
+def get_role(guild: Guild, name: str):
+    return typing.cast(Role, discord.utils.get(guild.roles, name=name))
+
+async def create_and_assign_role(interaction: discord.Interaction, guild: Guild, member: Member, color: Colour):
     role_name = member.display_name
 
     if role_already_exists(guild, role_name):
         await interaction.response.send_message("Error: The role {} already exists".format(role_name))
 
-    role = await guild.create_role(name=role_name, color=discord.Color.from_str(hex_color))
+    role = await guild.create_role(name=role_name, color=color)
 
     await member.add_roles(role)
 
