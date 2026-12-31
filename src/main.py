@@ -81,12 +81,9 @@ def member_has_a_role(member: Member):
     return number_of_roles_without_at_everyone == 1
 
 async def change_role_color(member: Member, guild: Guild, color: Colour):
-    role = get_role(guild, member.display_name)
+    role = typing.cast(Role, discord.utils.get(guild.roles, name=member.display_name))
 
     await role.edit(color=color)
-
-def get_role(guild: Guild, name: str):
-    return typing.cast(Role, discord.utils.get(guild.roles, name=name))
 
 async def create_and_assign_role(interaction: discord.Interaction, guild: Guild, member: Member, color: Colour):
     role_name = member.display_name
