@@ -1,10 +1,14 @@
 """The main module of the bot."""
 
 import discord
+from discord import Member
 from dotenv import load_dotenv
 import os
 from discord.ext import commands
 from collections import Counter
+
+import typing
+
 import webserver
 import re
 
@@ -53,14 +57,20 @@ else:
     guild=GUILD_ID,
 )
 async def colorize_my_name(interaction: discord.Interaction, hex_color: str):
-    if not is_hex_color_valid(hex_color):
-        await interaction.response.send_message("Error: Use this format: #000000 or 000000")
-        return
+    # if not is_hex_color_valid(hex_color):
+    #     await interaction.response.send_message("Error: Use this format: #000000 or 000000")
+    #     return
 
-    await interaction.response.send_message("Success")
+    await interaction.response.send_message(user_has_a_role(interaction))
 
 def is_hex_color_valid(hex_color: str):
     return re.match("#?[0-9A-Fa-f]{6}", hex_color)
+
+def user_has_a_role(interaction: discord.Interaction):
+    member = typing.cast(Member, interaction.user)
+    number_of_roles_without_at_everyone = len(member.roles) - 1
+
+    return number_of_roles_without_at_everyone == 1
 
 @client.tree.command(
     name="react",
