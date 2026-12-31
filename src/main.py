@@ -1,7 +1,7 @@
 """The main module of the bot."""
 
 import discord
-from discord import Member, User, Guild, Role, Colour
+from discord import Member, Guild, Role, Colour
 from dotenv import load_dotenv
 import os
 from discord.ext import commands
@@ -61,9 +61,9 @@ async def colorize_my_name(interaction: discord.Interaction, hex_color: str):
         await interaction.response.send_message("Error: Use this format: #000000 (capitalization not important)")
         return
 
-    member = get_member(interaction.user)
-    guild = get_guild(interaction)
-    color = get_color(hex_color)
+    member = typing.cast(Member, interaction.user)
+    guild = typing.cast(Guild, interaction.guild)
+    color = discord.Color.from_str(hex_color)
 
     if member_has_a_role(member):
         await change_role_color(member, guild, color)
@@ -74,15 +74,6 @@ async def colorize_my_name(interaction: discord.Interaction, hex_color: str):
 
 def is_hex_color_valid(hex_color: str):
     return re.match("#[0-9A-Fa-f]{6}", hex_color)
-
-def get_member(user: typing.Union[User, Member]):
-    return typing.cast(Member, user)
-
-def get_guild(interaction: discord.Interaction):
-    return typing.cast(Guild, interaction.guild)
-
-def get_color(hex_color: str):
-    return discord.Color.from_str(hex_color)
 
 def member_has_a_role(member: Member):
     number_of_roles_without_at_everyone = len(member.roles) - 1
