@@ -106,3 +106,11 @@ def test_member_has_a_role_happy_path():
     ]
 
     assert member_has_a_role(mock_member)
+
+def test_member_has_a_role_for_no_role():
+    mock_member = MagicMock(spec=discord.Member)
+    mock_member.roles = [
+        MagicMock(spec=discord.Role)  # @everyone
+    ]
+
+    assert not member_has_a_role(mock_member)
