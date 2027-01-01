@@ -50,6 +50,7 @@ if env == "dev":
 else:
     GUILD_ID = None
 
+
 @client.tree.command(
     name="colorize-my-name",
     description="Get your name colorized by giving a hex color",
@@ -64,7 +65,9 @@ async def colorize_my_name(interaction: discord.Interaction, hex_color: str):
     :return: Does not return anything.
     """
     if not is_hex_color_valid(hex_color):
-        await interaction.response.send_message("Error: Use this format: #000000 (capitalization not important)")
+        await interaction.response.send_message(
+            "Error: Use this format: #000000 (capitalization not important)"
+        )
         return
 
     member = typing.cast(Member, interaction.user)
@@ -78,6 +81,7 @@ async def colorize_my_name(interaction: discord.Interaction, hex_color: str):
 
     await interaction.response.send_message("Name colorization successful")
 
+
 def is_hex_color_valid(hex_color: str):
     """
     Return true only if hex_color is in this format: #000000 (capitalization not important).
@@ -86,6 +90,7 @@ def is_hex_color_valid(hex_color: str):
     :return: True only if hex_color is in this format: #000000 (capitalization not important).
     """
     return re.match("#[0-9A-Fa-f]{6}", hex_color)
+
 
 def member_has_a_role(member: Member):
     """
@@ -97,6 +102,7 @@ def member_has_a_role(member: Member):
     number_of_roles_without_at_everyone = len(member.roles) - 1
 
     return number_of_roles_without_at_everyone == 1
+
 
 async def change_role_color(member: Member, guild: Guild, color: Colour):
     """
@@ -111,7 +117,10 @@ async def change_role_color(member: Member, guild: Guild, color: Colour):
 
     await role.edit(color=color)
 
-async def create_and_assign_role(interaction: discord.Interaction, guild: Guild, member: Member, color: Colour):
+
+async def create_and_assign_role(
+    interaction: discord.Interaction, guild: Guild, member: Member, color: Colour
+):
     """
     Create and assign a role to a user. If the role already exits, an error message is sent.
 
@@ -124,11 +133,14 @@ async def create_and_assign_role(interaction: discord.Interaction, guild: Guild,
     role_name = member.display_name
 
     if role_already_exists(guild, role_name):
-        await interaction.response.send_message("Error: The role {} already exists".format(role_name))
+        await interaction.response.send_message(
+            "Error: The role {} already exists".format(role_name)
+        )
 
     role = await guild.create_role(name=role_name, color=color)
 
     await member.add_roles(role)
+
 
 def role_already_exists(guild: Guild, name: str):
     """
@@ -139,6 +151,7 @@ def role_already_exists(guild: Guild, name: str):
     :return: True only if the role already exists.
     """
     return discord.utils.get(guild.roles, name=name) is not None
+
 
 if __name__ == "__main__":  # pragma: no cover
     webserver.keep_alive()
