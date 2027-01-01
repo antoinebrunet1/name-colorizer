@@ -9,7 +9,7 @@ from src.main import (
 )
 
 @pytest.mark.asyncio
-async def test_colorize_my_name_happy_path_member_has_role(mocker):
+async def test_colorize_my_name_happy_path_member_has_role_sends_success_msg(mocker):
     mock_interaction = AsyncMock()
     mocker.patch("src.main.is_hex_color_valid").return_value = True
     mocker.patch("src.main.member_has_a_role").return_value = True
@@ -22,7 +22,7 @@ async def test_colorize_my_name_happy_path_member_has_role(mocker):
     )
 
 @pytest.mark.asyncio
-async def test_colorize_my_name_happy_path_member_has_no_role(mocker):
+async def test_colorize_my_name_happy_path_member_has_no_role_sends_success_msg(mocker):
     mock_interaction = AsyncMock()
     mocker.patch("src.main.is_hex_color_valid").return_value = True
     mocker.patch("src.main.member_has_a_role").return_value = False
@@ -64,7 +64,7 @@ def test_member_has_a_role_for_no_role():
     assert not member_has_a_role(mock_member)
 
 @pytest.mark.asyncio
-async def test_change_role_color_happy_path():
+async def test_change_role_color_happy_path_edit_is_called_with_correct_color():
     mock_member = MagicMock(spec=discord.Member)
     mock_guild = MagicMock(spec=discord.Guild)
     mock_role = MagicMock(spec=discord.Role)
@@ -78,7 +78,7 @@ async def test_change_role_color_happy_path():
     mock_role.edit.assert_awaited_once_with(color=blue)
 
 @pytest.mark.asyncio
-async def test_create_and_assign_role_role_already_exists(mocker):
+async def test_create_and_assign_role_role_already_exists_sends_err_msg(mocker):
     mock_interaction = AsyncMock()
     mock_guild = MagicMock(spec=discord.Guild)
     mock_member = MagicMock(spec=discord.Member)
@@ -93,7 +93,7 @@ async def test_create_and_assign_role_role_already_exists(mocker):
     )
 
 @pytest.mark.asyncio
-async def test_create_and_assign_role_role_already_exists(mocker):
+async def test_create_and_assign_role_role_does_not_exist_adds_role(mocker):
     mock_interaction = MagicMock(spec=discord.Interaction)
     mock_guild = MagicMock(spec=discord.Guild)
     mock_member = MagicMock(spec=discord.Member)
