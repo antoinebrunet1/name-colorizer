@@ -4,9 +4,14 @@ import discord
 import pytest
 
 from src.main import (
-    colorize_my_name, is_hex_color_valid, member_has_a_role, change_role_color, create_and_assign_role,
+    colorize_my_name,
+    is_hex_color_valid,
+    member_has_a_role,
+    change_role_color,
+    create_and_assign_role,
     role_already_exists,
 )
+
 
 @pytest.mark.asyncio
 async def test_colorize_my_name_happy_path_member_has_role_sends_success_msg(mocker):
@@ -21,6 +26,7 @@ async def test_colorize_my_name_happy_path_member_has_role_sends_success_msg(moc
         "Name colorization successful"
     )
 
+
 @pytest.mark.asyncio
 async def test_colorize_my_name_happy_path_member_has_no_role_sends_success_msg(mocker):
     mock_interaction = AsyncMock()
@@ -34,34 +40,39 @@ async def test_colorize_my_name_happy_path_member_has_no_role_sends_success_msg(
         "Name colorization successful"
     )
 
+
 def test_is_hex_color_valid_happy_path_numbers_lower_upper_case():
     assert is_hex_color_valid("#00AFaf")
+
 
 def test_is_hex_color_valid_no_number_sign():
     assert not is_hex_color_valid("00AFaf")
 
+
 def test_is_hex_color_valid_less_than_6_digits():
     assert not is_hex_color_valid("#00AFa")
 
+
 def test_is_hex_color_valid_invalid_digit():
     assert not is_hex_color_valid("#00AFag")
+
 
 def test_member_has_a_role_happy_path():
     mock_member = MagicMock(spec=discord.Member)
     mock_member.roles = [
         MagicMock(spec=discord.Role),  # @everyone
-        MagicMock(spec=discord.Role)
+        MagicMock(spec=discord.Role),
     ]
 
     assert member_has_a_role(mock_member)
 
+
 def test_member_has_a_role_for_no_role():
     mock_member = MagicMock(spec=discord.Member)
-    mock_member.roles = [
-        MagicMock(spec=discord.Role)  # @everyone
-    ]
+    mock_member.roles = [MagicMock(spec=discord.Role)]  # @everyone
 
     assert not member_has_a_role(mock_member)
+
 
 @pytest.mark.asyncio
 async def test_change_role_color_happy_path_edit_is_called_with_correct_color():
@@ -76,6 +87,7 @@ async def test_change_role_color_happy_path_edit_is_called_with_correct_color():
     await change_role_color(mock_member, mock_guild, blue)
 
     mock_role.edit.assert_awaited_once_with(color=blue)
+
 
 @pytest.mark.asyncio
 async def test_create_and_assign_role_role_already_exists_sends_err_msg(mocker):
@@ -92,6 +104,7 @@ async def test_create_and_assign_role_role_already_exists_sends_err_msg(mocker):
         "Error: The role {} already exists".format(mock_member.display_name)
     )
 
+
 @pytest.mark.asyncio
 async def test_create_and_assign_role_role_does_not_exist_adds_role(mocker):
     mock_interaction = MagicMock(spec=discord.Interaction)
@@ -105,23 +118,20 @@ async def test_create_and_assign_role_role_does_not_exist_adds_role(mocker):
 
     mock_member.add_roles.assert_awaited_once()
 
+
 def test_role_already_exists_happy_path():
     mock_guild = MagicMock(spec=discord.Guild)
     name = "testName"
     mock_role = MagicMock(spec=discord.Role)
     mock_role.name = name
-    mock_guild.roles = [
-        MagicMock(spec=discord.Role),  # @everyone
-        mock_role
-    ]
+    mock_guild.roles = [MagicMock(spec=discord.Role), mock_role]  # @everyone
 
     assert role_already_exists(mock_guild, name)
+
 
 def test_role_already_exists_does_not_already_exist():
     mock_guild = MagicMock(spec=discord.Guild)
     name = "testName"
-    mock_guild.roles = [
-        MagicMock(spec=discord.Role)  # @everyone
-    ]
+    mock_guild.roles = [MagicMock(spec=discord.Role)]  # @everyone
 
     assert not role_already_exists(mock_guild, name)
