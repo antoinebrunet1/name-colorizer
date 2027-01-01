@@ -1,12 +1,15 @@
-from unittest.mock import AsyncMock
+from typing import List
+from unittest.mock import AsyncMock, MagicMock
 
+import discord
 import pytest
+from pathspec.patterns.gitignore import spec
 
 from src.main import (
     is_word_valid,
     word_to_letters_emojis_array,
     letter_to_letter_emoji,
-    react, colorize_my_name, is_hex_color_valid,
+    react, colorize_my_name, is_hex_color_valid, member_has_a_role,
 )
 
 
@@ -94,3 +97,12 @@ def test_is_hex_color_valid_less_than_6_digits():
 
 def test_is_hex_color_valid_invalid_digit():
     assert not is_hex_color_valid("#00AFag")
+
+def test_member_has_a_role_happy_path():
+    mock_member = MagicMock(spec=discord.Member)
+    mock_member.roles = [
+        MagicMock(spec=discord.Role),  # @everyone
+        MagicMock(spec=discord.Role)
+    ]
+
+    assert member_has_a_role(mock_member)
