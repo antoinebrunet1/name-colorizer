@@ -12,6 +12,7 @@ from src.main import (
     word_to_letters_emojis_array,
     letter_to_letter_emoji,
     react, colorize_my_name, is_hex_color_valid, member_has_a_role, change_role_color, create_and_assign_role,
+    role_already_exists,
 )
 
 
@@ -158,3 +159,15 @@ async def test_create_and_assign_role_role_already_exists(mocker):
     await create_and_assign_role(mock_interaction, mock_guild, mock_member, mock_color)
 
     mock_member.add_roles.assert_awaited_once()
+
+def test_role_already_exists_happy_path():
+    mock_guild = MagicMock(spec=discord.Guild)
+    name = "testName"
+    mock_role = MagicMock(spec=discord.Role)
+    mock_role.name = name
+    mock_guild.roles = [
+        MagicMock(spec=discord.Role),  # @everyone
+        mock_role
+    ]
+
+    assert role_already_exists(mock_guild, name)
