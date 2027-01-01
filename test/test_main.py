@@ -85,3 +85,12 @@ async def test_colorize_my_name_happy_path_member_has_no_role(mocker):
 
 def test_is_hex_color_valid_happy_path_numbers_lower_upper_case():
     assert is_hex_color_valid("#00AFaf")
+
+def test_is_hex_color_valid_no_number_sign():
+    assert not is_hex_color_valid("00AFaf")
+
+def test_is_hex_color_valid_less_than_6_digits():
+    assert not is_hex_color_valid("#00AFa")
+
+def test_is_hex_color_valid_invalid_digit():
+    assert not is_hex_color_valid("#00AFag")
