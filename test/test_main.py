@@ -3,13 +3,14 @@ from unittest.mock import AsyncMock, MagicMock
 
 import discord
 import pytest
+from discord import Member, Guild, Colour
 from pathspec.patterns.gitignore import spec
 
 from src.main import (
     is_word_valid,
     word_to_letters_emojis_array,
     letter_to_letter_emoji,
-    react, colorize_my_name, is_hex_color_valid, member_has_a_role,
+    react, colorize_my_name, is_hex_color_valid, member_has_a_role, change_role_color,
 )
 
 
@@ -114,3 +115,17 @@ def test_member_has_a_role_for_no_role():
     ]
 
     assert not member_has_a_role(mock_member)
+
+@pytest.mark.asyncio
+async def test_change_role_color_happy_path():
+    mock_member = MagicMock(spec=discord.Member)
+    mock_guild = MagicMock(spec=discord.Guild)
+    mock_role = MagicMock(spec=discord.Role)
+    blue = discord.Color.from_str("#0000FF")
+    mock_member.display_name = "TestUser"
+    mock_role.name = "TestUser"
+    mock_guild.roles = [mock_role]
+
+    await change_role_color(mock_member, mock_guild, blue)
+
+    mock_role.edit.assert_awaited_once_with(color=blue)
