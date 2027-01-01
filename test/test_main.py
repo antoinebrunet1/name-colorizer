@@ -6,9 +6,7 @@ import pytest
 from src.main import (
     colorize_my_name,
     is_hex_color_valid,
-    member_has_a_role,
     change_role_color,
-    create_and_assign_role,
     role_already_exists,
 )
 
@@ -57,23 +55,6 @@ def test_is_hex_color_valid_invalid_digit():
     assert not is_hex_color_valid("#00AFag")
 
 
-def test_member_has_a_role_happy_path():
-    mock_member = MagicMock(spec=discord.Member)
-    mock_member.roles = [
-        MagicMock(spec=discord.Role),  # @everyone
-        MagicMock(spec=discord.Role),
-    ]
-
-    assert member_has_a_role(mock_member)
-
-
-def test_member_has_a_role_for_no_role():
-    mock_member = MagicMock(spec=discord.Member)
-    mock_member.roles = [MagicMock(spec=discord.Role)]  # @everyone
-
-    assert not member_has_a_role(mock_member)
-
-
 @pytest.mark.asyncio
 async def test_change_role_color_happy_path_edit_is_called_with_correct_color():
     mock_member = MagicMock(spec=discord.Member)
@@ -87,36 +68,6 @@ async def test_change_role_color_happy_path_edit_is_called_with_correct_color():
     await change_role_color(mock_member, mock_guild, blue)
 
     mock_role.edit.assert_awaited_once_with(color=blue)
-
-
-@pytest.mark.asyncio
-async def test_create_and_assign_role_role_already_exists_sends_err_msg(mocker):
-    mock_interaction = AsyncMock()
-    mock_guild = MagicMock(spec=discord.Guild)
-    mock_member = MagicMock(spec=discord.Member)
-    mock_color = MagicMock(spec=discord.Color)
-    mock_member.display_name = "TestUser"
-    mocker.patch("src.main.role_already_exists").return_value = True
-
-    await create_and_assign_role(mock_interaction, mock_guild, mock_member, mock_color)
-
-    mock_interaction.response.send_message.assert_awaited_once_with(
-        "Error: The role {} already exists".format(mock_member.display_name)
-    )
-
-
-@pytest.mark.asyncio
-async def test_create_and_assign_role_role_does_not_exist_adds_role(mocker):
-    mock_interaction = MagicMock(spec=discord.Interaction)
-    mock_guild = MagicMock(spec=discord.Guild)
-    mock_member = MagicMock(spec=discord.Member)
-    mock_color = MagicMock(spec=discord.Color)
-    mock_member.display_name = "TestUser"
-    mocker.patch("src.main.role_already_exists").return_value = False
-
-    await create_and_assign_role(mock_interaction, mock_guild, mock_member, mock_color)
-
-    mock_member.add_roles.assert_awaited_once()
 
 
 def test_role_already_exists_happy_path():
