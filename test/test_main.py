@@ -6,7 +6,7 @@ from src.main import (
     is_word_valid,
     word_to_letters_emojis_array,
     letter_to_letter_emoji,
-    react,
+    react, colorize_my_name,
 )
 
 
@@ -55,4 +55,17 @@ async def test_react_happy_path(mocker):
     mock_message_to_react_to.add_reaction.assert_awaited_once_with("🇭")
     mock_interaction.response.send_message.assert_awaited_once_with(
         "Successfully reacted."
+    )
+
+@pytest.mark.asyncio
+async def test_colorize_my_name_happy_path_member_has_role(mocker):
+    mock_interaction = AsyncMock()
+    mocker.patch("src.main.is_hex_color_valid").return_value = True
+    mocker.patch("src.main.member_has_a_role").return_value = True
+    mocker.patch("src.main.change_role_color", new_callable=AsyncMock)
+
+    await colorize_my_name.callback(mock_interaction, "#00FF00")
+
+    mock_interaction.response.send_message.assert_awaited_once_with(
+        "Name colorization successful"
     )
