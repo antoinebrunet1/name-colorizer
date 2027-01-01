@@ -8,7 +8,7 @@ from discord.ext import commands
 
 import typing
 
-import webserver
+from . import webserver
 import re
 
 load_dotenv()
