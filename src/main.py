@@ -5,7 +5,6 @@ from discord import Member, Guild, Role, Colour
 from dotenv import load_dotenv
 import os
 from discord.ext import commands
-from collections import Counter
 
 import typing
 

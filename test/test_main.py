@@ -1,17 +1,10 @@
-from typing import List
 from unittest.mock import AsyncMock, MagicMock
 
 import discord
 import pytest
-from discord import Member, Guild, Colour
-from pathspec.patterns.gitignore import spec
-from pytest_mock import mocker
 
 from src.main import (
-    is_word_valid,
-    word_to_letters_emojis_array,
-    letter_to_letter_emoji,
-    react, colorize_my_name, is_hex_color_valid, member_has_a_role, change_role_color, create_and_assign_role,
+    colorize_my_name, is_hex_color_valid, member_has_a_role, change_role_color, create_and_assign_role,
     role_already_exists,
 )
 
