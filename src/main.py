@@ -1,11 +1,15 @@
 """The main module of the bot."""
 
 import discord
+from discord import Member, Guild, Role, Colour
 from dotenv import load_dotenv
 import os
 from discord.ext import commands
-from collections import Counter
-import src.webserver
+
+import typing
+
+from . import webserver
+import re
 
 load_dotenv()
 
@@ -48,69 +52,107 @@ else:
 
 
 @client.tree.command(
-    name="react",
-    description="Make the bot react to a message with a word formed with letters emojis.",
+    name="colorize-my-name",
+    description="Get your name colorized by giving a hex color",
     guild=GUILD_ID,
 )
-async def react(interaction: discord.Interaction, message_id: str, word: str):
+async def colorize_my_name(interaction: discord.Interaction, hex_color: str):
     """
-    Make the bot react to a message with a word formed with letters emojis.
+    Get your name colorized by giving a hex color.
 
     :param interaction: The Discord Interaction.
-    :param message_id: The ID of the message the bot has to react to.
-    :param word: The word the bot has to react with using letters emojis. No letters should repeat.
+    :param hex_color: The hex color code (Format: #000000 (capitalization not important)).
     :return: Does not return anything.
     """
-    if not is_word_valid(word):
-        await interaction.response.send_message("Error: No letters should repeat.")
+    if not is_hex_color_valid(hex_color):
+        await interaction.response.send_message(
+            "Error: Use this format: #000000 (capitalization not important)"
+        )
         return
 
-    message_to_react_to = await interaction.channel.fetch_message(message_id)
+    member = typing.cast(Member, interaction.user)
+    guild = typing.cast(Guild, interaction.guild)
+    color = discord.Color.from_str(hex_color)
 
-    word = word.upper()
+    if member_has_a_role(member):
+        await change_role_color(member, guild, color)
+    else:
+        await create_and_assign_role(interaction, guild, member, color)
 
-    emojis_to_react_with = word_to_letters_emojis_array(word)
-
-    for emoji in emojis_to_react_with:
-        await message_to_react_to.add_reaction(emoji)
-
-    await interaction.response.send_message("Successfully reacted.")
+    await interaction.response.send_message("Name colorization successful")
 
 
-def is_word_valid(word):
+def is_hex_color_valid(hex_color: str):
     """
-    Return true only if the word is valid i.e. has letters in the union of A-Z and a-z and has no repeated letters.
+    Return true only if hex_color is in this format: #000000 (capitalization not important).
 
-    :param word: The word to check.
-    :return: true only if the word is valid i.e. has letters in the union of A-Z and a-z and has no repeated letters.
+    :param hex_color: The hex color code
+    :return: True only if hex_color is in this format: #000000 (capitalization not important).
     """
-    return word.isalpha() and len(Counter(word)) == len(word)
+    return re.match("#[0-9A-Fa-f]{6}", hex_color)
 
 
-def word_to_letters_emojis_array(word):
+def member_has_a_role(member: Member):
     """
-    Return an array of the emoji equivalents of each letter in a given uppercase word.
+    Return true only if the member has a role (other than at everyone).
 
-    :param word: The given word.
-    :return: The resulting array.
+    :param member: The member
+    :return: True only if the member has a role (other than at everyone).
     """
-    return [letter_to_letter_emoji(letter) for letter in word]
+    number_of_roles_without_at_everyone = len(member.roles) - 1
+
+    return number_of_roles_without_at_everyone == 1
 
 
-def letter_to_letter_emoji(letter):
+async def change_role_color(member: Member, guild: Guild, color: Colour):
     """
-    Return the emoji equivalent of a given uppercase letter.
+    Change the color of a role.
 
-    :param letter: The letter to convert.
-    :return: The emoji equivalent of the given uppercase letter.
+    :param member: The member.
+    :param guild: The guild.
+    :param color: The color
+    :return: Does not return anything.
     """
-    base = ord("A")
-    offset = ord(letter) - base
-    upper_case_a_emoji_unicode = 0x1F1E6
+    role = typing.cast(Role, discord.utils.get(guild.roles, name=member.display_name))
 
-    return chr(upper_case_a_emoji_unicode + offset)
+    await role.edit(color=color)
+
+
+async def create_and_assign_role(
+    interaction: discord.Interaction, guild: Guild, member: Member, color: Colour
+):
+    """
+    Create and assign a role to a user. If the role already exits, an error message is sent.
+
+    :param interaction: The interaction.
+    :param guild: The guild.
+    :param member: The member.
+    :param color: The color of the new role.
+    :return: Does not return anything.
+    """
+    role_name = member.display_name
+
+    if role_already_exists(guild, role_name):
+        await interaction.response.send_message(
+            "Error: The role {} already exists".format(role_name)
+        )
+
+    role = await guild.create_role(name=role_name, color=color)
+
+    await member.add_roles(role)
+
+
+def role_already_exists(guild: Guild, name: str):
+    """
+    Return true only if the role already exists.
+
+    :param guild: The guild.
+    :param name: The name of the role.
+    :return: True only if the role already exists.
+    """
+    return discord.utils.get(guild.roles, name=name) is not None
 
 
 if __name__ == "__main__":  # pragma: no cover
-    src.webserver.keep_alive()
+    webserver.keep_alive()
     client.run(token)
