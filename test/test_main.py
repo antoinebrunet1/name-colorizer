@@ -6,7 +6,7 @@ from src.main import (
     is_word_valid,
     word_to_letters_emojis_array,
     letter_to_letter_emoji,
-    react, colorize_my_name,
+    react, colorize_my_name, is_hex_color_valid,
 )
 
 
@@ -82,3 +82,6 @@ async def test_colorize_my_name_happy_path_member_has_no_role(mocker):
     mock_interaction.response.send_message.assert_awaited_once_with(
         "Name colorization successful"
     )
+
+def test_is_hex_color_valid_happy_path_numbers_lower_upper_case():
+    assert is_hex_color_valid("#00AFaf")
