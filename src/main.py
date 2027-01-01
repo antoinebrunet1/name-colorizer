@@ -14,6 +14,7 @@ import re
 load_dotenv()
 
 env = os.getenv("ENV", default="dev")
+print(f"env={env}")
 
 if __name__ == "__main__":  # pragma: no cover
     token = os.getenv("BOT_TOKEN")
