@@ -145,3 +145,16 @@ async def test_create_and_assign_role_role_already_exists(mocker):
     mock_interaction.response.send_message.assert_awaited_once_with(
         "Error: The role {} already exists".format(mock_member.display_name)
     )
+
+@pytest.mark.asyncio
+async def test_create_and_assign_role_role_already_exists(mocker):
+    mock_interaction = MagicMock(spec=discord.Interaction)
+    mock_guild = MagicMock(spec=discord.Guild)
+    mock_member = MagicMock(spec=discord.Member)
+    mock_color = MagicMock(spec=discord.Color)
+    mock_member.display_name = "TestUser"
+    mocker.patch("src.main.role_already_exists").return_value = False
+
+    await create_and_assign_role(mock_interaction, mock_guild, mock_member, mock_color)
+
+    mock_member.add_roles.assert_awaited_once()
