@@ -30,14 +30,17 @@ class Client(commands.Bot):
         """Is run when the bot starts."""
         print(f"Logged on as {self.user}!")
 
-        if env == "dev":
-            try:
+        try:
+            if env == "dev":
                 guild = discord.Object(id=server_id)
                 synced = await self.tree.sync(guild=guild)
-                print(f"Synced {len(synced)} commands to guild {guild.id}")
+            else:
+                synced = await self.tree.sync()
 
-            except Exception as e:
-                print(f"Error syncing commands: {e}")
+            print(f"Synced {len(synced)} command(s)")
+
+        except Exception as e:
+            print(f"Error syncing commands: {e}")
 
 
 intents = discord.Intents.default()
