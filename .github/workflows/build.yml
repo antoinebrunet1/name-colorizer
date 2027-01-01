@@ -1,0 +1,88 @@
+name: Build
+
+on:
+  push:
+    branches:
+    - main
+  pull_request:
+    branches:
+    - main
+
+jobs:
+  style:
+    name: Style
+    runs-on: ubuntu-latest
+    container: antoinebrunet1/word_reactor_pipeline
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Style
+        run: make check_style
+
+  documentation:
+    name: Documentation
+    runs-on: ubuntu-latest
+    container: antoinebrunet1/word_reactor_pipeline
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Documentation
+        run: make check_docs
+
+  unit-tests-cov:
+    name: Unit tests coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Coverage is at least 80%
+        run: |
+          pip install pytest-cov discord.py pytest pytest-mock python-dotenv pytest-asyncio flask
+          make check_cov_with_report
+
+  generate_docs:
+    name: Generate docs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Generate docs
+        run: |
+          pip install discord.py python-dotenv pdoc flask
+          make generate_docs
+
+      - name: Upload static files as artifact
+        id: deployment
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/
+
+  deploy_docs:
+    name: Deploy documentation
+    permissions:
+      id-token: write
+      pages: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: generate_docs
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  cyclo_complexity:
+    name: Cyclomatic complexity
+    runs-on: ubuntu-latest
+    container: antoinebrunet1/word_reactor_pipeline
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Cyclomatic complexity
+        run: make complexity_check
