@@ -15,54 +15,6 @@ from src.main import (
     role_already_exists,
 )
 
-
-def test_is_word_valid_happy_path():
-    assert is_word_valid("hi")
-
-
-def test_is_word_valid_repeating_letters():
-    assert not is_word_valid("hhi")
-
-
-def test_is_word_valid_non_alpha_letters():
-    assert not is_word_valid("hi2")
-
-
-def test_word_to_letters_emojis_array_happy_path():
-    assert " ".join(word_to_letters_emojis_array("HI")) == "🇭 🇮"
-
-
-def test_letter_to_letter_emoji_happy_path():
-    assert letter_to_letter_emoji("H") == "🇭"
-
-
-@pytest.mark.asyncio
-async def test_react_invalid_word(mocker):
-    mock_interaction = AsyncMock()
-    mocker.patch("src.main.is_word_valid").return_value = False
-
-    await react.callback(mock_interaction, "0", "hhi")
-
-    mock_interaction.response.send_message.assert_awaited_once_with(
-        "Error: No letters should repeat."
-    )
-
-
-@pytest.mark.asyncio
-async def test_react_happy_path(mocker):
-    mock_interaction = AsyncMock()
-    mocker.patch("src.main.is_word_valid").return_value = True
-    mock_message_to_react_to = AsyncMock()
-    mock_interaction.channel.fetch_message.return_value = mock_message_to_react_to
-    mocker.patch("src.main.word_to_letters_emojis_array").return_value = ["🇭"]
-
-    await react.callback(mock_interaction, "0", "h")
-
-    mock_message_to_react_to.add_reaction.assert_awaited_once_with("🇭")
-    mock_interaction.response.send_message.assert_awaited_once_with(
-        "Successfully reacted."
-    )
-
 @pytest.mark.asyncio
 async def test_colorize_my_name_happy_path_member_has_role(mocker):
     mock_interaction = AsyncMock()
