@@ -171,3 +171,12 @@ def test_role_already_exists_happy_path():
     ]
 
     assert role_already_exists(mock_guild, name)
+
+def test_role_already_exists_does_not_already_exist():
+    mock_guild = MagicMock(spec=discord.Guild)
+    name = "testName"
+    mock_guild.roles = [
+        MagicMock(spec=discord.Role)  # @everyone
+    ]
+
+    assert not role_already_exists(mock_guild, name)
