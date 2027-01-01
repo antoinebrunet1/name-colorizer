@@ -14,10 +14,10 @@ import re
 load_dotenv()
 
 env = os.getenv("ENV", default="dev")
-print(f"env={env}")
 
 if __name__ == "__main__":  # pragma: no cover
     token = os.getenv("BOT_TOKEN")
+    print(f"token_lenght={len(token)}")
     if env == "dev":
         server_id = os.getenv("SERVER_ID")
 elif env == "dev":
