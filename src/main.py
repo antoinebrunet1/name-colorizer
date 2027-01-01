@@ -8,7 +8,7 @@ from discord.ext import commands
 
 import typing
 
-from . import webserver
+import src.webserver
 import re
 
 load_dotenv()
@@ -157,5 +157,5 @@ def role_already_exists(guild: Guild, name: str):
 
 
 if __name__ == "__main__":  # pragma: no cover
-    webserver.keep_alive()
+    src.webserver.keep_alive()
     client.run(token)
