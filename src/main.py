@@ -56,6 +56,13 @@ else:
     guild=GUILD_ID,
 )
 async def colorize_my_name(interaction: discord.Interaction, hex_color: str):
+    """
+    Get your name colorized by giving a hex color.
+
+    :param interaction: The Discord Interaction.
+    :param hex_color: The hex color code (Format: #000000 (capitalization not important)).
+    :return: Does not return anything.
+    """
     if not is_hex_color_valid(hex_color):
         await interaction.response.send_message("Error: Use this format: #000000 (capitalization not important)")
         return
@@ -72,19 +79,48 @@ async def colorize_my_name(interaction: discord.Interaction, hex_color: str):
     await interaction.response.send_message("Name colorization successful")
 
 def is_hex_color_valid(hex_color: str):
+    """
+    Return true only if hex_color is in this format: #000000 (capitalization not important).
+
+    :param hex_color: The hex color code
+    :return: True only if hex_color is in this format: #000000 (capitalization not important).
+    """
     return re.match("#[0-9A-Fa-f]{6}", hex_color)
 
 def member_has_a_role(member: Member):
+    """
+    Return true only if the member has a role (other than at everyone).
+
+    :param member: The member
+    :return: True only if the member has a role (other than at everyone).
+    """
     number_of_roles_without_at_everyone = len(member.roles) - 1
 
     return number_of_roles_without_at_everyone == 1
 
 async def change_role_color(member: Member, guild: Guild, color: Colour):
+    """
+    Change the color of a role.
+
+    :param member: The member.
+    :param guild: The guild.
+    :param color: The color
+    :return: Does not return anything.
+    """
     role = typing.cast(Role, discord.utils.get(guild.roles, name=member.display_name))
 
     await role.edit(color=color)
 
 async def create_and_assign_role(interaction: discord.Interaction, guild: Guild, member: Member, color: Colour):
+    """
+    Create and assign a role to a user. If the role already exits, an error message is sent.
+
+    :param interaction: The interaction.
+    :param guild: The guild.
+    :param member: The member.
+    :param color: The color of the new role.
+    :return: Does not return anything.
+    """
     role_name = member.display_name
 
     if role_already_exists(guild, role_name):
@@ -95,6 +131,13 @@ async def create_and_assign_role(interaction: discord.Interaction, guild: Guild,
     await member.add_roles(role)
 
 def role_already_exists(guild: Guild, name: str):
+    """
+    Return true only if the role already exists.
+
+    :param guild: The guild.
+    :param name: The name of the role.
+    :return: True only if the role already exists.
+    """
     return discord.utils.get(guild.roles, name=name) is not None
 
 if __name__ == "__main__":  # pragma: no cover
