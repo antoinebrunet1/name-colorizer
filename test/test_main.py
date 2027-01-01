@@ -69,3 +69,16 @@ async def test_colorize_my_name_happy_path_member_has_role(mocker):
     mock_interaction.response.send_message.assert_awaited_once_with(
         "Name colorization successful"
     )
+
+@pytest.mark.asyncio
+async def test_colorize_my_name_happy_path_member_has_no_role(mocker):
+    mock_interaction = AsyncMock()
+    mocker.patch("src.main.is_hex_color_valid").return_value = True
+    mocker.patch("src.main.member_has_a_role").return_value = False
+    mocker.patch("src.main.create_and_assign_role", new_callable=AsyncMock)
+
+    await colorize_my_name.callback(mock_interaction, "#00FF00")
+
+    mock_interaction.response.send_message.assert_awaited_once_with(
+        "Name colorization successful"
+    )
