@@ -105,20 +105,13 @@ async def change_role_color(member: Member, guild: Guild, color: Colour):
     if member.display_name == "Antoine":
         name = "Admin"
 
-    role = typing.cast(Role, discord.utils.get(guild.roles, name=name))
+    role = discord.utils.get(guild.roles, name=name)
 
-    await role.edit(color=color)
-
-
-def role_already_exists(guild: Guild, name: str):
-    """
-    Return true only if the role already exists.
-
-    :param guild: The guild.
-    :param name: The name of the role.
-    :return: True only if the role already exists.
-    """
-    return discord.utils.get(guild.roles, name=name) is not None
+    if role is None:
+        role = await guild.create_role(name=name, color=color)
+        await member.add_roles(role)
+    else:
+        await role.edit(color=color)
 
 
 if __name__ == "__main__":  # pragma: no cover
