@@ -3,11 +3,7 @@ from unittest.mock import AsyncMock, MagicMock
 import discord
 import pytest
 
-from src.main import (
-    colorize_my_name,
-    is_hex_color_valid,
-    change_role_color
-)
+from src.main import colorize_my_name, is_hex_color_valid, change_role_color
 
 
 @pytest.mark.asyncio
@@ -51,6 +47,7 @@ async def test_change_role_color_happy_path_existing_role_edit_is_called_with_co
     await change_role_color(mock_member, mock_guild, blue)
 
     mock_role.edit.assert_awaited_once_with(color=blue)
+
 
 @pytest.mark.asyncio
 async def test_change_role_color_happy_path_no_role_add_roles_is_called_with_correct_role():
