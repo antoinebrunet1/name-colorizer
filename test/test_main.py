@@ -40,7 +40,7 @@ def test_is_hex_color_valid_invalid_digit():
 
 
 @pytest.mark.asyncio
-async def test_change_role_color_happy_path_edit_is_called_with_correct_color():
+async def test_change_role_color_happy_path_existing_role_edit_is_called_with_correct_color():
     mock_member = MagicMock(spec=discord.Member)
     mock_guild = MagicMock(spec=discord.Guild)
     mock_role = MagicMock(spec=discord.Role)
