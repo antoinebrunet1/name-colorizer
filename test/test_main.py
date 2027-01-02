@@ -3,12 +3,7 @@ from unittest.mock import AsyncMock, MagicMock
 import discord
 import pytest
 
-from src.main import (
-    colorize_my_name,
-    is_hex_color_valid,
-    change_role_color,
-    role_already_exists,
-)
+from src.main import colorize_my_name, is_hex_color_valid, change_role_color
 
 
 @pytest.mark.asyncio
@@ -40,33 +35,31 @@ def test_is_hex_color_valid_invalid_digit():
 
 
 @pytest.mark.asyncio
-async def test_change_role_color_happy_path_edit_is_called_with_correct_color():
+async def test_change_role_color_happy_path_existing_role_edit_is_called_with_correct_color():
     mock_member = MagicMock(spec=discord.Member)
     mock_guild = MagicMock(spec=discord.Guild)
     mock_role = MagicMock(spec=discord.Role)
     blue = discord.Color.from_str("#0000FF")
     mock_member.display_name = "TestUser"
     mock_role.name = "TestUser"
-    mock_guild.roles = [mock_role]
+    discord.utils.get = MagicMock(return_value=mock_role)
 
     await change_role_color(mock_member, mock_guild, blue)
 
     mock_role.edit.assert_awaited_once_with(color=blue)
 
 
-def test_role_already_exists_happy_path():
+@pytest.mark.asyncio
+async def test_change_role_color_happy_path_no_role_add_roles_is_called_with_correct_role():
+    mock_member = MagicMock(spec=discord.Member)
     mock_guild = MagicMock(spec=discord.Guild)
-    name = "testName"
+    blue = discord.Color.from_str("#0000FF")
+
+    mock_member.display_name = "TestUser"
+    discord.utils.get = MagicMock(return_value=None)
     mock_role = MagicMock(spec=discord.Role)
-    mock_role.name = name
-    mock_guild.roles = [MagicMock(spec=discord.Role), mock_role]  # @everyone
+    mock_guild.create_role = AsyncMock(return_value=mock_role)
 
-    assert role_already_exists(mock_guild, name)
+    await change_role_color(mock_member, mock_guild, blue)
 
-
-def test_role_already_exists_does_not_already_exist():
-    mock_guild = MagicMock(spec=discord.Guild)
-    name = "testName"
-    mock_guild.roles = [MagicMock(spec=discord.Role)]  # @everyone
-
-    assert not role_already_exists(mock_guild, name)
+    mock_member.add_roles.assert_awaited_once_with(mock_role)
