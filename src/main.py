@@ -8,7 +8,7 @@ from discord.ext import commands
 
 import typing
 
-from . import webserver
+import src.webserver
 import re
 
 load_dotenv()
@@ -30,14 +30,17 @@ class Client(commands.Bot):
         """Is run when the bot starts."""
         print(f"Logged on as {self.user}!")
 
-        if env == "dev":
-            try:
+        try:
+            if env == "dev":
                 guild = discord.Object(id=server_id)
                 synced = await self.tree.sync(guild=guild)
-                print(f"Synced {len(synced)} commands to guild {guild.id}")
+            else:
+                synced = await self.tree.sync()
 
-            except Exception as e:
-                print(f"Error syncing commands: {e}")
+            print(f"Synced {len(synced)} command(s)")
+
+        except Exception as e:
+            print(f"Error syncing commands: {e}")
 
 
 intents = discord.Intents.default()
@@ -74,11 +77,7 @@ async def colorize_my_name(interaction: discord.Interaction, hex_color: str):
     guild = typing.cast(Guild, interaction.guild)
     color = discord.Color.from_str(hex_color)
 
-    if member_has_a_role(member):
-        await change_role_color(member, guild, color)
-    else:
-        await create_and_assign_role(interaction, guild, member, color)
-
+    await change_role_color(member, guild, color)
     await interaction.response.send_message("Name colorization successful")
 
 
@@ -92,18 +91,6 @@ def is_hex_color_valid(hex_color: str):
     return re.match("#[0-9A-Fa-f]{6}", hex_color)
 
 
-def member_has_a_role(member: Member):
-    """
-    Return true only if the member has a role (other than at everyone).
-
-    :param member: The member
-    :return: True only if the member has a role (other than at everyone).
-    """
-    number_of_roles_without_at_everyone = len(member.roles) - 1
-
-    return number_of_roles_without_at_everyone == 1
-
-
 async def change_role_color(member: Member, guild: Guild, color: Colour):
     """
     Change the color of a role.
@@ -113,33 +100,14 @@ async def change_role_color(member: Member, guild: Guild, color: Colour):
     :param color: The color
     :return: Does not return anything.
     """
-    role = typing.cast(Role, discord.utils.get(guild.roles, name=member.display_name))
+    name = member.display_name
+
+    if member.display_name == "Antoine":
+        name = "Admin"
+
+    role = typing.cast(Role, discord.utils.get(guild.roles, name=name))
 
     await role.edit(color=color)
-
-
-async def create_and_assign_role(
-    interaction: discord.Interaction, guild: Guild, member: Member, color: Colour
-):
-    """
-    Create and assign a role to a user. If the role already exits, an error message is sent.
-
-    :param interaction: The interaction.
-    :param guild: The guild.
-    :param member: The member.
-    :param color: The color of the new role.
-    :return: Does not return anything.
-    """
-    role_name = member.display_name
-
-    if role_already_exists(guild, role_name):
-        await interaction.response.send_message(
-            "Error: The role {} already exists".format(role_name)
-        )
-
-    role = await guild.create_role(name=role_name, color=color)
-
-    await member.add_roles(role)
 
 
 def role_already_exists(guild: Guild, name: str):
@@ -154,5 +122,5 @@ def role_already_exists(guild: Guild, name: str):
 
 
 if __name__ == "__main__":  # pragma: no cover
-    webserver.keep_alive()
+    src.webserver.keep_alive()
     client.run(token)
